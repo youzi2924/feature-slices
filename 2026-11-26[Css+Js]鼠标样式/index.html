@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鼠标样式</title>
+    <style>
+        :root {
+            --point-width:200px;
+            --point-height:200px;
+        }
+
+        body {
+            background-color: #B3B6BD;
+        }
+
+        .point {
+            position: fixed;
+            left: 0;top: 0;
+            width: var(--point-width);
+            height: var(--point-height);
+            border-radius: 50%;
+            background-color: #717185;
+            /* transform: translate(-200px,-200px); */
+        }
+    </style>
+</head>
+<body>
+    <div class="point"></div>
+
+    <script>
+        const point = document.querySelector(".point");
+        const pw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-width").trim())
+        const ph = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-height").trim())
+        
+        let rafId = 0
+        let lastX = 0, lastY = 0
+        document.addEventListener("mousemove",(e) => {
+            lastX = e.clientX
+            lastY = e.clientY
+            if(!rafId) rafId = requestAnimationFrame(render);
+        },{passive:true})
+
+        function render() {
+            rafId = 0
+            point.style.left = (lastX - pw / 2) + 'px'
+            point.style.top = (lastY - ph / 2) + 'px'
+        }
+    </script>
+</body>
+</html>

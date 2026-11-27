@@ -1,66 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>鼠标样式</title>
-    <style>
-        :root {
-            --point-width:200px;
-            --point-height:200px;
-        }
-
-        body {
-            background-color: #B3B6BD;
-        }
-
-        .point {
-            position: fixed;
-            left: 0;top: 0;
-            width: var(--point-width);
-            height: var(--point-height);
-            border-radius: 50%;
-            background: url(纸飞机.png) no-repeat;
-            background-size: cover;
-            /* background-color: #717185; */
-            /* transition: all .3s; */
-            /* transform: translate(-200px,-200px); */
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鼠标样式</title>
+<style>
+  :root {
+    --point-width: 200px;
+    --point-height: 200px;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background-color: #B3B6BD;
+    overflow: hidden;
+    cursor: none;              /* 可选：隐藏系统光标 */
+  }
+  .point {
+    position: fixed;
+    left: 0; top: 0;
+    width: var(--point-width);
+    height: var(--point-height);
+    border-radius: 50%;
+    background: url(纸飞机.png) no-repeat center / contain;
+    pointer-events: none;      /* 不挡鼠标事件 */
+    will-change: transform;    /* 提示浏览器走合成层 */
+  }
+</style>
 </head>
 <body>
-    <div class="point"></div>
+  <div class="point"></div>
 
-    <script>
-        const point = document.querySelector(".point");
-        const pw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-width").trim())
-        const ph = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-height").trim())
-        
-        // 转速:每秒转多少度
-        const SPEED = 30
+  <script>
+    const point = document.querySelector('.point');
 
-        let lastX = 0, lastY = 0
-        let deg = 0
-        let lastTime = performance.now()
+    // 尺寸直接用 offsetWidth/offsetHeight，比解析 CSS 变量更稳（不怕没写单位）
+    const pw = point.offsetWidth;
+    const ph = point.offsetHeight;
 
-        document.addEventListener("mousemove",(e) => {
-            lastX = e.clientX
-            lastY = e.clientY
-        },{passive:true})
+    const SPEED  = 30;   // 自转速度：度 / 秒
+    const FOLLOW = 12;   // 跟随灵敏度，越大越"贴手"，越小越飘
 
-        function loop(now) {
+    // 目标位置（鼠标）与当前位置（飞机）
+    let targetX = innerWidth  / 2;
+    let targetY = innerHeight / 2;
+    let curX = targetX;
+    let curY = targetY;
 
-            const dt = Math.min(now - lastTime,100) / 1000
+    let deg = 0;
+    let lastTime = performance.now();
 
-            lastTime = now
+    addEventListener('mousemove', (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+    });
 
-            deg = (deg + SPEED * dt)%360
-            point.style.left = (lastX - pw / 2) + 'px'
-            point.style.top = (lastY - ph / 2) + 'px'
-            point.style.transform = 'rotate(' + deg + 'deg)'
-            requestAnimationFrame(loop)
-        }
-        requestAnimationFrame(loop)
-    </script>
+    function loop(now) {
+      // 1. 帧间隔 → 秒（限制最大步长，切后台回来不会跳帧）
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // 2. 角度累加：与帧率无关
+      deg = (deg + SPEED * dt) % 360;
+
+      // 3. 位置平滑跟随：帧率无关的 lerp
+      const k = 1 - Math.exp(-FOLLOW * dt);
+      curX += (targetX - curX) * k;
+      curY += (targetY - curY) * k;
+
+      // 4. 一次写入 transform：定位 + 旋转
+      point.style.transform =
+        `translate3d(${curX - pw / 2}px, ${curY - ph / 2}px, 0) rotate(${deg}deg)`;
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>

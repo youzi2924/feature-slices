@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轮播图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #C4A5FF;
+        }
+
+        ul,ol {
+            list-style: none;
+        }
+
+        .shell {
+            width: 1200px;
+            height: 700px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 20px 30px 20px rgba(0,0,0,.25);
+        }
+
+        .images {
+            width: 500%;
+            height: 100%;
+            display: flex;
+            position: absolute;
+            left: 0;
+            transition: .2s;
+        }
+
+        .img {
+            width: 100%;
+            background-size: cover;
+        }
+
+        .img:nth-child(1) {
+            background-image: url(01.png);
+        }
+
+        .img:nth-child(2) {
+            background-image: url(02.png);
+        }
+
+        .img:nth-child(3) {
+            background-image: url(03.png);
+        }
+
+        .img:nth-child(4) {
+            background-image: url(04.png);
+        }
+
+        .img:nth-child(5) {
+            background-image: url(05.png);
+        }
+
+        .min {
+            display: flex;
+            justify-content: space-evenly;
+            position: absolute;
+            bottom: 40px;
+            width: 30%;
+            z-index: 999;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .m {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .button {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .button-left,
+        .button-right {
+            font-size: 50px;
+            background-color: rgba(160,193,155,.2);
+            padding: 0 20px;
+            line-height: 700px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <ul class="images">
+            <li class="img"></li>
+            <li class="img"></li>
+            <li class="img"></li>
+            <li class="img"></li>
+            <li class="img"></li>
+        </ul>
+        <ul class="min">
+            <li class="m" style="background-color: #C4A5FF;"></li>
+            <li class="m"></li>
+            <li class="m"></li>
+            <li class="m"></li>
+            <li class="m"></li>
+        </ul>
+        <div class="button">
+            <div class="button-left">&lt;</div>
+            <div class="button-right">&gt;</div>
+        </div>
+    </div>
+
+    <script>
+        const left = document.querySelector(".button-left")
+        const right = document.querySelector(".button-right")
+        const m = document.querySelectorAll(".m")
+        const images = document.querySelector(".images")
+
+        let index = 0
+        let lastindex = 0
+        let time
+
+        function position() {
+            images.style.left = -index * 100 + "%"
+            m[lastindex].style.backgroundColor = '#fff'
+            m[index].style.backgroundColor = "#C4A5FF"
+        }
+
+        function add() {
+            if(index >= 4) {
+                lastindex = 4
+                index = 0
+            }else {
+                lastindex = index
+                index++
+            }
+        }
+
+        function desc() {
+            if(index <= 0) {
+                lastindex = 0
+                index = 4
+            }else {
+                lastindex = index
+                index--
+            }
+        }
+
+        function timer() {
+            time = setInterval(() => {
+                index++
+                desc()
+                add()
+                position()
+            },3000)
+        }
+
+        left.addEventListener("click",() => {
+            desc()
+            clearInterval(time)
+            position()
+            timer()
+        })
+
+        right.addEventListener("click",() => {
+            add()
+            clearInterval(time)
+            position()
+            timer()
+        })
+
+        timer()
+
+    </script>
+</body>
+</html>

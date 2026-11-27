@@ -20,7 +20,10 @@
             width: var(--point-width);
             height: var(--point-height);
             border-radius: 50%;
-            background-color: #717185;
+            background: url(纸飞机.png) no-repeat;
+            background-size: cover;
+            /* background-color: #717185; */
+            /* transition: all .3s; */
             /* transform: translate(-200px,-200px); */
         }
     </style>
@@ -33,19 +36,31 @@
         const pw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-width").trim())
         const ph = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--point-height").trim())
         
-        let rafId = 0
+        // 转速:每秒转多少度
+        const SPEED = 30
+
         let lastX = 0, lastY = 0
+        let deg = 0
+        let lastTime = performance.now()
+
         document.addEventListener("mousemove",(e) => {
             lastX = e.clientX
             lastY = e.clientY
-            if(!rafId) rafId = requestAnimationFrame(render);
         },{passive:true})
 
-        function render() {
-            rafId = 0
+        function loop(now) {
+
+            const dt = Math.min(now - lastTime,100) / 1000
+
+            lastTime = now
+
+            deg = (deg + SPEED * dt)%360
             point.style.left = (lastX - pw / 2) + 'px'
             point.style.top = (lastY - ph / 2) + 'px'
+            point.style.transform = 'rotate(' + deg + 'deg)'
+            requestAnimationFrame(loop)
         }
+        requestAnimationFrame(loop)
     </script>
 </body>
 </html>
